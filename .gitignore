@@ -1,0 +1,14 @@
+# secrets and local config
+.env
+*.pem
+privatekey*
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# benchmark output is machine-specific: regenerate it, do not commit it
+results/*
+!results/.gitkeep
