@@ -22,9 +22,78 @@ flowchart LR
 Desain lengkap: [docs/architecture.md](docs/architecture.md). Asumsi dan penyimpangan dari soal:
 [docs/assumptions.md](docs/assumptions.md). Skrip demo dan checklist pengumpulan: [docs/demo.md](docs/demo.md).
 
+## Prasyarat dan instalasi
+
+Untuk **menjalankan** proyek (stack, tes, benchmark) cukup Docker. Python tidak perlu terpasang di host
+untuk itu, karena semua node berjalan di container Python 3.11.
+
+| Komponen | Versi yang diuji | Fungsi | Wajib |
+|---|---|---|---|
+| Linux | Ubuntu 22.04 | Sistem operasi host | Ya |
+| Docker Engine | 29.x | Menjalankan container | Ya |
+| Docker Compose v2 | v5.x (disarankan v2.20 ke atas, karena perintah `docker compose attach`) | Menjalankan 4 service sekaligus | Ya |
+| Git | 2.34 ke atas | Mengambil repo | Ya |
+| curl dan bash | bawaan Linux | `scripts/smoke.sh` | Untuk smoke test |
+| Python 3 | 3.10 | Membuat `SHARED_SECRET`, dan `scripts/smoke.sh` (membaca JSON) | Untuk langkah itu |
+| Koneksi internet | - | Mengunduh image `python:3.11-slim` dan `eclipse-mosquitto:2`, serta paket PyPI saat build | Saat build pertama |
+
+Sumber daya dan port:
+- Disk: beberapa ratus MB untuk image (`python:3.11-slim` sekitar 190 MB, `eclipse-mosquitto` sekitar 42 MB,
+  ditambah paket Python) dan ruang untuk cache build.
+- Port `5000` di host harus bebas (dipakai halaman M03). Port broker `1883` hanya di jaringan internal
+  Compose dan tidak dipublish.
+
+### Instalasi di Ubuntu/Debian
+
+```bash
+sudo apt update
+sudo apt install -y git curl python3
+```
+
+Docker Engine dan plugin Compose: ikuti panduan resmi
+<https://docs.docker.com/engine/install/ubuntu/> (paket `docker-ce` dan `docker-compose-plugin`). Setelah
+terpasang:
+
+```bash
+sudo usermod -aG docker "$USER"    # agar docker bisa dipakai tanpa sudo; logout lalu login lagi
+docker run --rm hello-world        # memastikan Docker berjalan
+```
+
+### Mengambil kode
+
+```bash
+git clone https://github.com/MochammadHakim/secure-sensor-comm.git
+cd secure-sensor-comm
+```
+
+Repo ini private, jadi `git clone` butuh akun yang punya akses (login GitHub atau Personal Access Token).
+
+### Memeriksa prasyarat
+
+```bash
+docker --version && docker compose version && git --version && curl --version | head -1 && python3 --version
+ss -ltn | grep ':5000' || echo "port 5000 bebas"
+```
+
+### Opsional: Python di host (grafik laporan dan tes tanpa Docker)
+
+Hanya diperlukan untuk membuat grafik PNG dari hasil benchmark (`benchmark.report`) atau menjalankan tes
+tanpa Docker. Langkah ini juga memasang `pycryptodome`, yang dibutuhkan modul benchmark.
+
+```bash
+sudo apt install -y python3-venv
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m unittest discover -s tests -t .      # tes tanpa Docker
+```
+
+Tanpa `matplotlib`, `benchmark.report` tetap membuat `summary.csv` dan tabel, hanya grafiknya yang dilewati.
+Jika `pip install` gagal karena versi Python Anda, sesuaikan versi `matplotlib` di `requirements-dev.txt`.
+
 ## Menjalankan
 
-Prasyarat: Docker dan Docker Compose v2 (di VM mungkin perlu `sudo` di depan `docker`).
+Pastikan prasyarat di atas terpenuhi. Jika user Anda belum boleh memakai Docker tanpa `sudo`, tambahkan
+`sudo` di depan setiap perintah `docker`.
 
 ```bash
 cp .env.example .env
