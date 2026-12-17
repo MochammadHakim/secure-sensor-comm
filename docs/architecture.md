@@ -45,12 +45,18 @@ dan diuji dengan test vector dari paper Speck.
 ## Pengukuran performa
 
 - **Delay komputasi:** waktu satu `seal()` (enkripsi + HMAC + base64) dan satu `open()` (verifikasi +
-  dekripsi), diukur dengan `perf_counter_ns`, median dan persentil 95 dari banyak ulangan. Key schedule
-  di-cache, jadi tidak ikut terhitung. HMAC-SHA256 dan base64 ikut terhitung dan sama untuk semua cipher.
-  Kolom tambahan `cipher_median_us` memisahkan waktu satu putaran CTR murni (tanpa HMAC dan base64).
+  dekripsi), diukur dengan `perf_counter_ns`, median dan persentil 95 dari banyak ulangan. HMAC-SHA256 dan
+  base64 ikut terhitung dan sama untuk semua cipher. Key schedule Speck di-cache sehingga tidak ikut
+  terhitung, sedangkan AES membuat objek `AES.new` (termasuk ekspansi kunci) pada setiap panggilan, jadi
+  waktu AES sudah memuat biaya itu.
+  Kolom tambahan `cipher_median_us` adalah satu kali putaran CTR (satu enkripsi atau satu dekripsi) tanpa
+  HMAC dan base64, sedangkan `total_median_us` adalah enkripsi + dekripsi + 2x HMAC + base64. Karena asimetri
+  key schedule di atas, kolom ini tidak sepenuhnya apel-ke-apel antara AES dan Speck.
   Contoh pengukuran di VM (angka bergantung mesin): AES-256 hanya sekitar 1% (±0,3 µs) lebih lambat dari
-  AES-128, karena AES dipercepat hardware dan overhead pemanggilan library mendominasi. Speck-256
-  konsisten sekitar 6% lebih lambat dari Speck-128, sesuai 34 vs 32 ronde.
+  AES-128 dan waktunya hampir tidak bergantung pada ukuran pesan, yang menunjukkan bahwa biaya tetap per
+  panggilan (pembuatan objek dan ekspansi kunci) mendominasi. CPU VM memiliki instruksi AES (flag `aes`),
+  tetapi pemakaiannya oleh library tidak diverifikasi. Speck-256 konsisten sekitar 6% lebih lambat dari
+  Speck-128, sesuai 34 vs 32 ronde.
 - **Delay transmisi:** pengirim mencatat `t_send` tepat sebelum memanggil send (setelah enkripsi). Penerima
   mencatat `tr` begitu pesan tiba (sebelum dekripsi) dan mengembalikannya di dalam ack terenkripsi.
   Delay = `tr - t_send`. Semua container memakai jam host yang sama, jadi delay satu arah bisa dihitung
