@@ -66,7 +66,7 @@ git clone https://github.com/MochammadHakim/secure-sensor-comm.git
 cd secure-sensor-comm
 ```
 
-Repo ini private, jadi `git clone` butuh akun yang punya akses (login GitHub atau Personal Access Token).
+Repo ini publik, jadi `git clone` tidak memerlukan login.
 
 ### Memeriksa prasyarat
 
@@ -88,7 +88,8 @@ python3 -m venv .venv
 ```
 
 Tanpa `matplotlib`, `benchmark.report` tetap membuat `summary.csv` dan tabel, hanya grafiknya yang dilewati.
-`matplotlib` dipin ke 3.10.9 karena versi 3.11 tidak tersedia untuk Python 3.10. Jika `pip install` gagal
+`matplotlib` dipin ke 3.10.9, rilis tertinggi yang dapat dipasang di Python 3.10 (diperiksa di Ubuntu 22.04
+dengan Python 3.10.12; versi 3.11 tidak terpasang di sana). Jika `pip install` gagal
 di Python Anda, sesuaikan versinya di `requirements-dev.txt`.
 
 ## Menjalankan
@@ -107,6 +108,8 @@ docker compose ps                  # semua service harus Up/healthy
 ```
 
 Halaman M03: <http://127.0.0.1:5000/> (ubah `PUBLISH_ADDR` di `.env` untuk membuka dari mesin lain).
+Isi `PUBLISH_ADDR` hanya dengan alamat di jaringan tepercaya: halaman dan `/api/v1/status` menampilkan nilai
+sensor lewat HTTP tanpa login (endpoint POST tetap dilindungi HMAC).
 
 Mengirim perintah dari M01 ke M02:
 
@@ -128,7 +131,8 @@ bash scripts/smoke.sh              # tes end-to-end terhadap stack yang sedang j
 ## Evaluasi performa
 
 Stack harus sedang jalan untuk tes transmisi. Hasil CSV masuk ke `results/` (tidak di-commit,
-karena bergantung pada mesin).
+karena bergantung pada mesin). Container berjalan sebagai uid 1000; jika user host Anda bukan uid 1000,
+jalankan `chmod a+w results` sebelum benchmark agar container dapat menulis ke folder itu.
 
 ```bash
 docker compose run --rm bench-compute      # delay komputasi (enkripsi + dekripsi), default 1000 ulangan
