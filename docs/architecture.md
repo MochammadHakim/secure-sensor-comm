@@ -54,9 +54,10 @@ dan diuji dengan test vector dari paper Speck.
   key schedule di atas, kolom ini tidak sepenuhnya apel-ke-apel antara AES dan Speck.
   Contoh pengukuran di VM (angka bergantung mesin): AES-256 hanya sekitar 1% (±0,3 µs) lebih lambat dari
   AES-128 dan waktunya hampir tidak bergantung pada ukuran pesan, yang menunjukkan bahwa biaya tetap per
-  panggilan (pembuatan objek dan ekspansi kunci) mendominasi. CPU VM memiliki instruksi AES (flag `aes`),
-  tetapi pemakaiannya oleh library tidak diverifikasi. Speck-256 konsisten sekitar 6% lebih lambat dari
-  Speck-128, sesuai 34 vs 32 ronde.
+  panggilan (pembuatan objek dan ekspansi kunci) mendominasi. Di container VM, pycryptodome memuat backend
+  AES perangkat lunak (`_raw_aes`), bukan modul AES-NI, walau `/proc/cpuinfo` (CPU virtual QEMU)
+  menampakkan flag `aes`; jadi pengukuran ini tidak memakai percepatan hardware. Speck-256 konsisten
+  sekitar 6% lebih lambat dari Speck-128, sesuai 34 vs 32 ronde.
 - **Delay transmisi:** pengirim mencatat `t_send` tepat sebelum memanggil send (setelah enkripsi). Penerima
   mencatat `tr` begitu pesan tiba (sebelum dekripsi) dan mengembalikannya di dalam ack terenkripsi.
   Delay = `tr - t_send`. Semua container memakai jam host yang sama, jadi delay satu arah bisa dihitung
