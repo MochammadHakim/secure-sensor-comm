@@ -145,6 +145,8 @@ PYTHONPATH=. .venv/bin/python -m benchmark.report    # results/summary.csv + gra
 Ukuran pesan 50/100/150/200/250 byte, cipher AES dan Speck, kunci 128 dan 256 bit
 (20 konfigurasi). Definisi pengukuran dan keterbatasannya ada di
 [docs/architecture.md](docs/architecture.md#pengukuran-performa).
+Hasil pengukuran contoh dari VM (CSV, ringkasan, grafik) ada di
+[docs/benchmark-results](docs/benchmark-results/README.md).
 
 ## Struktur
 
