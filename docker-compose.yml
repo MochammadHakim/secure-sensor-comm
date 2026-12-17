@@ -1,0 +1,80 @@
+name: kkd
+
+x-build: &build
+  build: .
+  image: kkd-app:local
+
+services:
+  # Broker for the M01 <-> M02 channel. Internal network only (no published port).
+  mosquitto:
+    image: eclipse-mosquitto:2
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_sub -h 127.0.0.1 -t '$$SYS/#' -C 1 -W 3 >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  # M03: server (REST in, web page out). The only published port.
+  m03:
+    <<: *build
+    env_file: .env
+    command: ["gunicorn", "-b", "0.0.0.0:5000", "-w", "1", "--threads", "4", "m03.wsgi:app"]
+    ports:
+      - "${PUBLISH_ADDR:-127.0.0.1}:5000:5000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:5000/api/v1/status', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  # M02: sensor 2 (MQTT commands in, REST out).
+  m02:
+    <<: *build
+    env_file: .env
+    command: ["python", "-m", "m02.main"]
+    depends_on:
+      mosquitto: {condition: service_healthy}
+      m03: {condition: service_healthy}
+    restart: unless-stopped
+
+  # M01: sensor 1 (REST out, MQTT commands out). Attach to type commands:
+  #   docker compose attach m01
+  m01:
+    <<: *build
+    env_file: .env
+    command: ["python", "-m", "m01.main"]
+    stdin_open: true
+    tty: true
+    depends_on:
+      mosquitto: {condition: service_healthy}
+      m03: {condition: service_healthy}
+    restart: unless-stopped
+
+  # --- tools (not started by `up`; run with `docker compose run --rm <name>`) ---
+  bench-compute:
+    <<: *build
+    profiles: ["tools"]
+    command: ["python", "-m", "benchmark.bench_compute"]
+    volumes:
+      - ./results:/app/results
+
+  bench-tx:
+    <<: *build
+    env_file: .env
+    profiles: ["tools"]
+    command: ["python", "-m", "benchmark.bench_transmission"]
+    volumes:
+      - ./results:/app/results
+    depends_on:
+      mosquitto: {condition: service_healthy}
+      m03: {condition: service_healthy}
+      m02: {condition: service_started}
+
+  tests:
+    <<: *build
+    profiles: ["tools"]
+    command: ["python", "-m", "unittest", "discover", "-s", "tests", "-t", ".", "-v"]
