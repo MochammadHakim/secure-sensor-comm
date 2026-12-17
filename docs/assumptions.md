@@ -7,7 +7,7 @@ Soal: `Project Tugas Besar.pdf` (Project-2, Keamanan Komunikasi Data).
 | 1 | Virtual Machine vs Container | Docker Compose | Soal menyebut "Virtual Machine / Container". |
 | 2 | Jalur M01 → M03 | REST | Teks slide M01 menulis MQTT, tetapi diagram arsitektur menandai kedua jalur ke M03 sebagai Rest-API. Soal tidak konsisten, diagram yang diikuti. |
 | 3 | Jalur M01 ↔ M02 | MQTT | Soal membolehkan socket atau MQTT. |
-| 4 | Enkripsi | Semua jalur ciphertext | Diagram menandai jalur sebagai "Ciphertext mode". Respons REST dan ack MQTT ikut terenkripsi. |
+| 4 | Enkripsi | Semua jalur ciphertext | Diagram menandai jalur sebagai "Ciphertext mode". Respons sukses REST dan ack MQTT ikut terenkripsi. Balasan error HTTP 400 berupa JSON polos tanpa data sensor. |
 | 5 | `\|Td\| = 5` | Dianggap error (`Tf = 0`) | Soal hanya mendefinisikan `> 5` dan `< 5`. |
 | 6 | `rand` | Kontinu seragam di [-1, 1] (`random.uniform`) | Soal hanya menyebut "varies from -1 ~ 1". |
 | 7 | `ADCval` | Integer acak 0..128, kedua ujung termasuk | Soal tidak menyebut integer atau kontinu. |
@@ -22,7 +22,10 @@ Soal: `Project Tugas Besar.pdf` (Project-2, Keamanan Komunikasi Data).
 
 Dengan `k = 0,5` dan `ADCval` acak, `T2` berkisar 5–69 sedangkan `T1` 35–45. Karena itu `|Td| >= 5`
 sering terjadi dan halaman M03 sering menampilkan error. Itu mengikuti rumus soal, bukan bug.
-`INC01/INC02/DEC01/DEC02` dapat dipakai untuk menggeser `k` agar `T2` mendekati `T1`.
+
+Hasil simulasi 200.000 pasang bacaan: peluang `OK` sekitar 20% pada `k = 0,3`, 19% pada 0,4, 15% pada 0,5,
+11% pada 0,7, dan 8% pada 1,0. Karena `ADCval` acak, `INC01/INC02/DEC01/DEC02` hanya sedikit mengubah
+peluang itu. `ERROR` adalah kondisi normal sistem ini, apa pun nilai `k`.
 
 ## Batasan keamanan yang diketahui
 
@@ -30,3 +33,5 @@ sering terjadi dan halaman M03 sering menampilkan error. Itu mengikuti rumus soa
 - Tidak ada proteksi replay (`n` tidak diperiksa).
 - Speck pure Python tidak constant-time.
 - Broker MQTT anonim, hanya dapat dijangkau dari jaringan internal Compose.
+- Satu kunci bersama untuk semua node, jadi tidak ada identitas per node: field sumber `s` pada pesan
+  terautentikasi sebagai "dari pemegang kunci", bukan "dari node tertentu".

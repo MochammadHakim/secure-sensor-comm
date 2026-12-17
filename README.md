@@ -88,7 +88,8 @@ python3 -m venv .venv
 ```
 
 Tanpa `matplotlib`, `benchmark.report` tetap membuat `summary.csv` dan tabel, hanya grafiknya yang dilewati.
-Jika `pip install` gagal karena versi Python Anda, sesuaikan versi `matplotlib` di `requirements-dev.txt`.
+`matplotlib` dipin ke 3.10.9 karena versi 3.11 tidak tersedia untuk Python 3.10. Jika `pip install` gagal
+di Python Anda, sesuaikan versinya di `requirements-dev.txt`.
 
 ## Menjalankan
 
@@ -159,6 +160,8 @@ docs/              arsitektur, asumsi, skrip demo
   Untuk produksi gunakan HKDF dan manajemen kunci yang layak.
 - Speck ditulis sendiri (pure Python, tidak constant-time) untuk keperluan belajar. Jangan dipakai di produksi.
 - Tidak ada perlindungan replay: nomor urut `n` dicatat tetapi tidak ditolak jika berulang.
+- Satu kunci bersama untuk semua node, jadi tidak ada identitas per node: field sumber `s` pada pesan
+  tidak diautentikasi per node.
 - Broker Mosquitto menerima koneksi anonim, hanya aman karena tidak dipublish ke host dan semua
   payload sudah terenkripsi dan terautentikasi di level aplikasi.
 - Halaman web M03 memakai HTTP biasa (tampilan untuk browser, bukan jalur sensor).

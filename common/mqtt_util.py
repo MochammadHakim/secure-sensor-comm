@@ -9,7 +9,7 @@ QOS = 1
 
 TOPIC_CMD = "kkd/m01/cmd"      # M01 -> M02 commands
 TOPIC_ACK = "kkd/m02/ack"      # M02 -> M01 command acknowledgements
-TOPIC_BENCH = "kkd/bench"      # benchmark probe, M01 -> M02
+TOPIC_BENCH = "kkd/bench"      # benchmark probe (sent by bench-tx, emulating M01) -> M02
 TOPIC_BENCH_ACK = "kkd/bench/ack"
 
 

@@ -4,14 +4,16 @@
 
 ```bash
 cp .env.example .env     # isi SHARED_SECRET, CIPHER, KEY_BITS
-docker compose up -d --build
+docker compose build     # build pertama butuh internet: lakukan sebelum demo agar image ter-cache
+docker compose up -d
 docker compose ps        # mosquitto, m03 healthy; m01, m02 Up
 docker compose run --rm tests
 bash scripts/smoke.sh
 ```
 
 Siapkan juga hasil benchmark (`results/summary.csv`, `compute.png`, `transmission.png`) dari mesin yang
-sama dengan yang dipakai demo.
+sama dengan yang dipakai demo. Jika user belum boleh memakai Docker tanpa `sudo` (seperti di VM), tambahkan
+`sudo` di depan setiap perintah `docker` dan `bash scripts/smoke.sh`.
 
 ## Alur demo (±5 menit)
 
@@ -43,6 +45,7 @@ sama dengan yang dipakai demo.
 - [ ] Hasil evaluasi: delay transmisi dan delay komputasi (50/100/150/200/250 byte, ≥ 2 ukuran kunci)
 - [ ] Keterbatasan pengukuran (satu host Docker, AES library vs Speck pure Python)
 - [ ] Asumsi dan penyimpangan ([assumptions.md](assumptions.md))
+- [ ] Jelaskan bahwa M01 → M03 memakai REST (mengikuti diagram), walau teks slide M01 menyebut MQTT
 - [ ] **Link video YouTube** demo (diunggah sebagai *unlisted*)
 
 ## Kemungkinan pertanyaan QnA

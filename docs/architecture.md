@@ -46,12 +46,18 @@ dan diuji dengan test vector dari paper Speck.
 
 - **Delay komputasi:** waktu satu `seal()` (enkripsi + HMAC + base64) dan satu `open()` (verifikasi +
   dekripsi), diukur dengan `perf_counter_ns`, median dan persentil 95 dari banyak ulangan. Key schedule
-  di-cache, jadi tidak ikut terhitung.
+  di-cache, jadi tidak ikut terhitung. HMAC-SHA256 dan base64 ikut terhitung dan sama untuk semua cipher,
+  sehingga selisih ukuran kunci AES hampir tidak terlihat di kolom ini. Karena itu ada kolom tambahan
+  `cipher_median_us`: waktu satu putaran CTR murni (tanpa HMAC dan base64), tempat selisih ukuran kunci
+  terlihat.
 - **Delay transmisi:** pengirim mencatat `t_send` tepat sebelum memanggil send (setelah enkripsi). Penerima
   mencatat `tr` begitu pesan tiba (sebelum dekripsi) dan mengembalikannya di dalam ack terenkripsi.
   Delay = `tr - t_send`. Semua container memakai jam host yang sama, jadi delay satu arah bisa dihitung
   langsung tanpa RTT/2.
 - **Delay total** (di `summary.csv`) = median transmisi + median komputasi.
+- **Sumber probe:** pesan uji transmisi dikirim oleh container `bench-tx` (yang meniru M01 dengan
+  `"s":"M01"`), bukan oleh container `m01`. Jalur jaringannya sama (jaringan Compose yang sama, broker dan
+  M03 yang sama).
 
 Keterbatasan yang perlu disebut saat presentasi:
 
