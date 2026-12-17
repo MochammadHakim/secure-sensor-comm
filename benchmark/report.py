@@ -59,15 +59,18 @@ def charts(compute_rows, summary_rows, outdir):
         print("matplotlib not installed: skipping charts (pip install -r requirements-dev.txt)")
         return
 
-    fig, ax = plt.subplots(figsize=(6, 4))
-    series = defaultdict(list)
-    for r in compute_rows:
-        series[(r["cipher"], r["key_bits"])].append((int(r["size"]), float(r["total_median_us"])))
-    for (cipher, bits), pts in sorted(series.items()):
-        ax.plot(*zip(*sorted(pts)), marker="o", label="%s-%s" % (cipher.upper(), bits))
-    ax.set(xlabel="message size (bytes)", ylabel="median seal+open (us)", yscale="log",
-           title="Computational delay")
-    ax.legend()
+    panels = [(col, title) for col, title in (("total_median_us", "Computational delay: seal + open"),
+                                              ("cipher_median_us", "Bare cipher pass (no HMAC/base64)"))
+              if compute_rows and col in compute_rows[0]]
+    fig, axes = plt.subplots(1, len(panels), figsize=(6 * len(panels), 4), squeeze=False)
+    for ax, (col, title) in zip(axes[0], panels):
+        series = defaultdict(list)
+        for r in compute_rows:
+            series[(r["cipher"], r["key_bits"])].append((int(r["size"]), float(r[col])))
+        for (cipher, bits), pts in sorted(series.items()):
+            ax.plot(*zip(*sorted(pts)), marker="o", label="%s-%s" % (cipher.upper(), bits))
+        ax.set(xlabel="message size (bytes)", ylabel="median (us)", yscale="log", title=title)
+        ax.legend()
     fig.tight_layout()
     fig.savefig(outdir / "compute.png", dpi=150)
 
@@ -104,9 +107,9 @@ def main():
         writer.writerows(rows)
 
     print("## Computational delay (us)\n")
-    print(markdown(["cipher", "key_bits", "size", "enc_median", "dec_median", "total_median"],
+    print(markdown(["cipher", "key_bits", "size", "enc_median", "dec_median", "total_median", "cipher_only_median"],
                    [[r["cipher"], r["key_bits"], r["size"], r["enc_median_us"], r["dec_median_us"],
-                     r["total_median_us"]] for r in compute_rows]))
+                     r["total_median_us"], r.get("cipher_median_us", "-")] for r in compute_rows]))
     print("\n## Transmission and total delay (us)\n")
     print(markdown(SUMMARY_HEADER, rows))
     print("\nwrote %s" % (outdir / "summary.csv"))
