@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="refresh" content="2">
+  <title>M03 - Final Temperature</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 34rem; margin: 3rem auto; padding: 0 1rem; }
+    table { border-collapse: collapse; width: 100%; }
+    td, th { border-bottom: 1px solid #ddd; padding: .5rem; text-align: left; }
+    .tf { font-size: 3rem; margin: 1rem 0; }
+    .error { color: #b00020; font-weight: 600; }
+    .waiting { color: #666; }
+  </style>
+</head>
+<body>
+  <h1>Final temperature (Tf)</h1>
+  {% if s.status == "OK" %}
+    <div class="tf">{{ "%.2f"|format(s.tf) }} &deg;C</div>
+  {% elif s.status == "ERROR" %}
+    <div class="tf error">Tf = 0</div>
+    <p class="error">ERROR: |Td| &ge; 5 &deg;C, sensor readings disagree.</p>
+  {% else %}
+    <p class="waiting">Waiting for fresh readings from both M01 and M02&hellip;</p>
+  {% endif %}
+  <table>
+    <tr><th>T1 (M01)</th><td>{{ "%.2f"|format(s.t1) if s.t1 is not none else "-" }}</td></tr>
+    <tr><th>T2 (M02)</th><td>{{ "%.2f"|format(s.t2) if s.t2 is not none else "-" }}</td></tr>
+    <tr><th>Td = T1 &minus; T2</th><td>{{ "%.2f"|format(s.td) if s.td is not none else "-" }}</td></tr>
+  </table>
+  <p><small>Auto-refresh every 2 s. Sensor traffic to this server is encrypted; this page is a plain HTTP view.</small></p>
+</body>
+</html>
