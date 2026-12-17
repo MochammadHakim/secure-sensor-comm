@@ -59,6 +59,10 @@ def charts(compute_rows, summary_rows, outdir):
         print("matplotlib not installed: skipping charts (pip install -r requirements-dev.txt)")
         return
 
+    if not compute_rows or not summary_rows:
+        print("no benchmark rows: skipping charts")
+        return
+
     panels = [(col, title) for col, title in (("total_median_us", "Computational delay: seal + open"),
                                               ("cipher_median_us", "Bare cipher pass (no HMAC/base64)"))
               if compute_rows and col in compute_rows[0]]
