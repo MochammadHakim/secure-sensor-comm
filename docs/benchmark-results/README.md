@@ -22,7 +22,7 @@ Definisi pengukuran ada di [architecture.md](../architecture.md#pengukuran-perfo
 | File | Isi |
 |---|---|
 | `compute.csv` | delay komputasi per konfigurasi (µs): enkripsi, dekripsi, total (seal + open), dan `cipher_median_us` (satu putaran CTR tanpa HMAC dan base64) |
-| `transmission.csv` | 20.000 pengukuran transmisi satu per baris (`delay_us`, `wire_bytes`) |
+| `transmission.csv` | 20.000 pengukuran transmisi satu per baris (kolom `channel`, `cipher`, `key_bits`, `size`, `seq`, `delay_us`, `wire_bytes`) |
 | `summary.csv` | median dan persentil 95 transmisi per konfigurasi dan kanal, digabung dengan delay komputasi menjadi delay total |
 | `compute.png`, `transmission.png` | grafik dari `summary.csv` dan `compute.csv` |
 
@@ -31,7 +31,7 @@ Definisi pengukuran ada di [architecture.md](../architecture.md#pengukuran-perfo
 - Komputasi (seal + open): AES sekitar 99 sampai 106 µs, Speck sekitar 290 sampai 1135 µs (naik hampir linear
   dengan ukuran pesan).
 - Satu putaran cipher saja: AES sekitar 23 sampai 24 µs, Speck sekitar 124 sampai 527 µs. Ukuran kunci 256 bit
-  hanya sekitar 1% lebih lambat dari 128 bit untuk AES, dan sekitar 6% untuk Speck (34 vs 32 ronde).
+  hanya sekitar 1 sampai 2% lebih lambat dari 128 bit untuk AES, dan sekitar 6% untuk Speck (34 vs 32 ronde).
 - Transmisi (median per konfigurasi): MQTT sekitar 1,28 sampai 1,55 ms, REST sekitar 2,76 sampai 3,87 ms.
   Persentil 95 terburuk: 6,4 ms (MQTT) dan 12,1 ms (REST).
 
